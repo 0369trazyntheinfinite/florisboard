@@ -55,9 +55,9 @@ private class AndroidInteractionController(
     prefs: FlorisPreferenceModel,
     systemTimingOptionsFlow: StateFlow<InteractionTimingOptions>,
 ) : InteractionController {
-        private val warhammerSound by lazy {
-        context.get()?.let { WarhammerSoundEngine(it) }
-    }
+        private val warhammerSound: WarhammerSoundEngine? = context.get()?.applicationContext?.let {
+    WarhammerSoundEngine(it)
+}
     override val activeSystemTimingOptions: StateFlow<InteractionTimingOptions> = systemTimingOptionsFlow
 
     override val activeTimingOptions = combine(
