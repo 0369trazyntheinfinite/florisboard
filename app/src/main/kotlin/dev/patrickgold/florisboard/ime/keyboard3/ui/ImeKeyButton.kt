@@ -28,6 +28,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -91,6 +96,36 @@ fun ImeKeyButton(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+        val keyText = remember(output) { (output as? K3String)?.toText().orEmpty() }
+    val isNecronSymbol = remember(keyText) {
+        keyText.isNotEmpty() && !keyText[0].isLetterOrDigit() && !keyText[0].isWhitespace()
+    }
+    val isAlphaNum = remember(keyText) {
+        keyText.isNotEmpty() && keyText[0].isLetterOrDigit()
+    }
+    val glowColor = when {
+        isNecronSymbol && isPressed -> Color(0xFF39FF14)
+        isNecronSymbol -> Color(0xFF00FF66)
+        isAlphaNum && isPressed -> Color(0xFFFFB000)
+        isPressed -> Color(0xFFFF3B3B)
+        else -> Color.Transparent
+    }
+    val glowModifier = if (glowColor != Color.Transparent) {
+        Modifier
+            .shadow(
+                elevation = if (isPressed) 10.dp else 6.dp,
+                shape = RoundedCornerShape(3.dp),
+                ambientColor = glowColor,
+                spotColor = glowColor,
+            )
+            .border(
+                width = if (isPressed) 1.5.dp else 1.dp,
+                color = glowColor,
+                shape = RoundedCornerShape(3.dp),
+            )
+    } else {
+        Modifier
+    }
     val attributes = remember(output, touchLayerId, inputShiftState) {
         mapOf(
             ImeUiAttrs.Output.eq(output),
@@ -108,7 +143,7 @@ fun ImeKeyButton(
         elementName = elementName,
         attributes = attributes,
         selector = selector,
-        modifier = modifier,
+        modifier = modifier.then(glowModifier), 
         clickAndSemanticsModifier = Modifier
             .indication(interactionSource, ripple())
             .pointerInput(isEnabled) {
@@ -134,6 +169,7 @@ fun ImeKeyButton(
                         }
                     } else null
                     val up = waitForUpOrCancellation()
+                                            interactionController.performFeedback(InteractionKind.KeyRelease, output)
                     repeatJob?.cancel()
                     scope.launch {
                         imeController.updateState {
