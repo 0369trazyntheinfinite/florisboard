@@ -83,6 +83,7 @@ fun ImeKeyButton(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val context = LocalContext.current
         val keyText = remember(output) { (output as? K3String)?.toText().orEmpty() }
     val isNecronSymbol = remember(keyText) {
         keyText.isNotEmpty() && !keyText[0].isLetterOrDigit() && !keyText[0].isWhitespace()
@@ -141,6 +142,7 @@ fun ImeKeyButton(
                     val press = PressInteraction.Press(down.position)
                     interactionSource.tryEmit(press)
                     interactionController.performFeedback(InteractionKind.KeyPress)
+                    WarhammerSoundEngine.trigger(context, InteractionKind.KeyPress, output)
                     var didRepeatTrigger = false
                     val repeatJob = if (isRepeatable) {
                         scope.launch {
@@ -157,6 +159,7 @@ fun ImeKeyButton(
                     } else null
                     val up = waitForUpOrCancellation()
                                             interactionController.performFeedback(InteractionKind.KeyRelease, output)
+                                            WarhammerSoundEngine.trigger(context, InteractionKind.KeyRelease, output)
                     repeatJob?.cancel()
                     scope.launch {
                         imeController.updateState {
