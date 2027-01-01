@@ -25,10 +25,10 @@ class WarhammerSoundEngine(context: Context) {
     private var flamerStartRunnable: Runnable? = null
 
     init {
-        val attrs = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
+             val attrs = AudioAttributes.Builder()
+         .setUsage(AudioAttributes.USAGE_GAME)
+         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+         .build()
 
         soundPool = SoundPool.Builder()
             .setMaxStreams(16)
