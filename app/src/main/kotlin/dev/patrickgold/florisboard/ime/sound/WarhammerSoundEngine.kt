@@ -6,7 +6,11 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.ime.text.key.KeyCode
+import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
+import dev.patrickgold.florisboard.ime.keyboard3.interaction.InteractionKind
+import org.k3lp.lib.text.K3Descriptor
+import org.k3lp.lib.text.K3String
+import org.k3lp.lib.text.K3StringOrDescriptor
 import kotlin.random.Random
 
 class WarhammerSoundEngine(context: Context) {
@@ -66,23 +70,25 @@ class WarhammerSoundEngine(context: Context) {
         soundPool.play(soundId, volume, volume, 1, 0, pitch)
     }
 
-    fun handleKeyDown(code: Int, isCapsLockAfterPress: Boolean = false) {
-        when (code) {
-            KeyCode.DELETE -> onBackspaceDown()
-            KeyCode.SPACE -> playWeaponSound("mag_drop")
-            KeyCode.ENTER -> playWeaponSound("bigexplosion_1", allowVariation = false)
-            KeyCode.VIEW_SYMBOLS -> playWeaponSound("magchange", allowVariation = false)
-            KeyCode.VIEW_CHARACTERS -> playWeaponSound("magrevert", allowVariation = false)
-            KeyCode.SHIFT -> {
-                if (isCapsLockAfterPress) {
-                    playWeaponSound("meltaguncharge_2", allowVariation = false)
-                } else {
-                    playWeaponSound("meltaguncharge_1", allowVariation = false)
-                }
+    fun handleInteraction(kind: InteractionKind, output: K3StringOrDescriptor?) {
+        if (kind == InteractionKind.KeyRelease) {
+            if (isBackspaceDown) {
+                onBackspaceUp()
             }
-            else -> {
-                if (code > 0) {
-                    val ch = code.toChar()
+            return
+        }
+
+        if (kind != InteractionKind.KeyPress) return
+
+        when (output) {
+            ImeActions.Backspace -> onBackspaceDown()
+            ImeActions.Enter -> playWeaponSound("bigexplosion_1", allowVariation = false)
+            is K3String -> {
+                val text = output.toText()
+                if (text == " ") {
+                    playWeaponSound("mag_drop")
+                } else if (text.isNotEmpty()) {
+                    val ch = text[0]
                     when {
                         ch.isLetter() -> playWeaponSound("bolter_1")
                         ch.isDigit() -> playWeaponSound("bolter_2")
@@ -90,12 +96,20 @@ class WarhammerSoundEngine(context: Context) {
                     }
                 }
             }
-        }
-    }
-
-    fun handleKeyUp(code: Int) {
-        if (code == KeyCode.DELETE) {
-            onBackspaceUp()
+            is K3Descriptor -> {
+                val desc = output.toString().lowercase()
+                when {
+                    desc.contains("backspace") || desc.contains("delete") -> onBackspaceDown()
+                    desc.contains("enter") -> playWeaponSound("bigexplosion_1", allowVariation = false)
+                    desc.contains("caps") -> playWeaponSound("meltaguncharge_2", allowVariation = false)
+                    desc.contains("shift") -> playWeaponSound("meltaguncharge_1", allowVariation = false)
+                    desc.contains("symbol") -> playWeaponSound("magchange", allowVariation = false)
+                    desc.contains("base") || desc.contains("alpha") || desc.contains("char") -> {
+                        playWeaponSound("magrevert", allowVariation = false)
+                    }
+                }
+            }
+            null -> Unit
         }
     }
 
