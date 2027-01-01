@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.patrickgold.florisboard.ime.sound.WarhammerSoundEngine
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.keyboard3.interaction.InteractionController.ToastHandle
@@ -54,6 +55,9 @@ private class AndroidInteractionController(
     prefs: FlorisPreferenceModel,
     systemTimingOptionsFlow: StateFlow<InteractionTimingOptions>,
 ) : InteractionController {
+        private val warhammerSound by lazy {
+        context.get()?.let { WarhammerSoundEngine(it) }
+    }
     override val activeSystemTimingOptions: StateFlow<InteractionTimingOptions> = systemTimingOptionsFlow
 
     override val activeTimingOptions = combine(
@@ -136,29 +140,13 @@ private class AndroidInteractionController(
     }.stateIn(scope, SharingStarted.Eagerly, InteractionFeedbackOptions.Fallback)
 
     override fun performAudioFeedback(kind: InteractionKind, output: K3StringOrDescriptor?) {
-        val feedbackOptions = activeFeedbackOptions.value
-        val composeView = composeView.get() ?: return
-        if (!composeView.isSoundEffectsEnabled) return
-        val audioManager = audioManager.get() ?: return
-        val effect = when (output) {
-            ImeActions.Backspace -> AudioManager.FX_KEYPRESS_DELETE
-            ImeActions.Enter -> AudioManager.FX_KEYPRESS_RETURN
-            InteractionTimingOptions.ASCII_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
-            else -> AudioManager.FX_KEYPRESS_STANDARD
-        }
-        val factor = when (kind) {
-            InteractionKind.KeyPress -> 1.0
-            InteractionKind.KeyRelease -> 0.7
-            InteractionKind.KeyRepeat -> 0.4
-            InteractionKind.LongPress -> 0.7
-            InteractionKind.GestureSwipe -> 0.7
-            InteractionKind.TextHandleMove -> 0.4
-        }
-        val volume = (feedbackOptions.getAudioVolume() * factor) / 100.0
-        if (volume in 0.01..1.00) {
-            audioManager.playSoundEffect(effect, volume.toFloat())
-        }
+    val feedbackOptions = activeFeedbackOptions.value
+    if (!feedbackOptions.audioEnabled) return
+    val volume = (feedbackOptions.getActiveVolume().factor) / 100.0f
+    if (volume in 0.01f..1.00f) {
+        warhammerSound?.handleInteraction(kind, output)
     }
+}
 
     override fun performHapticFeedback(kind: InteractionKind, output: K3StringOrDescriptor?) {
         val composeView = composeView.get() ?: return
