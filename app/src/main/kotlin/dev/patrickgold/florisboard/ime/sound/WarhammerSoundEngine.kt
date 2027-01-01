@@ -6,7 +6,7 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.ime.keyboard.KeyCode
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import kotlin.random.Random
 
 class WarhammerSoundEngine(context: Context) {
