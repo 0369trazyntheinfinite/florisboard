@@ -139,14 +139,14 @@ private class AndroidInteractionController(
         }
     }.stateIn(scope, SharingStarted.Eagerly, InteractionFeedbackOptions.Fallback)
 
-    override fun performAudioFeedback(kind: InteractionKind, output: K3StringOrDescriptor?) {
-    val feedbackOptions = activeFeedbackOptions.value
-    if (!feedbackOptions.audioEnabled) return
-    val volume = (feedbackOptions.getActiveVolume().factor) / 100.0f
-    if (volume in 0.01f..1.00f) {
-        warhammerSound?.handleInteraction(kind, output)
+        override fun performAudioFeedback(kind: InteractionKind, output: K3StringOrDescriptor?) {
+        val feedbackOptions = activeFeedbackOptions.value
+        if (!feedbackOptions.isSoundEffectsEnabled) return
+        val volume = (feedbackOptions.getAudioVolume().factor) / 100.0
+        if (volume in 0.01..1.00) {
+            warhammerSound?.handleInteraction(kind, output)
+        }
     }
-}
 
     override fun performHapticFeedback(kind: InteractionKind, output: K3StringOrDescriptor?) {
         val composeView = composeView.get() ?: return
