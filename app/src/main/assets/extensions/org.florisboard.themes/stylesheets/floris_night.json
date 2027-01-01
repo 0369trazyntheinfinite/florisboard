@@ -13,7 +13,7 @@
     "--on-surface-variant": "#E0C097",
     "--border-color": "#8C6D46",
     "--shape": "rounded-corner(3dp, 3dp, 3dp, 3dp)",
-    "--shape-chip": "rounded-corner(2dp, 2dp, 2dp, 2dp)"
+    "--shape-chip": "rounded-corner(2dp, 2dp, 2dp, 2dp)",
         "--shape-chip": "rounded-corner(2dp, 2dp, 2dp, 2dp)",
     "--shape-variant": "rounded-corner(4dp, 4dp, 4dp, 4dp)",
     "--background-variant": "#0d0f12",
