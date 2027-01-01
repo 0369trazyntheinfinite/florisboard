@@ -1,5 +1,5 @@
 {
-  "$schema": "https://florisboard.org",
+  "$schema": "https://florisboard.org/snygg/v2/stylesheet",
   "@defines": {
     "--primary": "#9E1B1B",
     "--primary-variant": "#D32F2F",
@@ -14,6 +14,17 @@
     "--border-color": "#8C6D46",
     "--shape": "rounded-corner(3dp, 3dp, 3dp, 3dp)",
     "--shape-chip": "rounded-corner(2dp, 2dp, 2dp, 2dp)"
+        "--shape-chip": "rounded-corner(2dp, 2dp, 2dp, 2dp)",
+    "--shape-variant": "rounded-corner(4dp, 4dp, 4dp, 4dp)",
+    "--background-variant": "#0d0f12",
+    "--popup-surface": "#0e1012",
+    "--focused-popup-surface": "#2c323a",
+    "--drag-marker": "rgb(211,47,47)",
+    "--spacer-color": "rgba(140,109,70,0.35)",
+    "--one-hand-background": "#0d0f12",
+    "--one-hand-foreground": "#ffb000",
+    "--incognito-icon-color": "#00ff6622",
+    "--on-background-disabled": "rgb(140,109,70)"
   },
   "window": {
     "background": "var(--background)"
